@@ -414,10 +414,28 @@ header{
   .xmas-flake,.xmas-bulb,.xmas-ribbon-swirl{animation:none !important}
 }
 
+/* ===== INKTYPE guided tutorial ===== */
+.tut-outline{position:fixed;display:none;z-index:210;pointer-events:none;border:3px solid #2f6fe8;border-radius:12px;box-shadow:0 0 0 4px rgba(47,111,232,.2),0 0 18px rgba(47,111,232,.45);transition:left .25s,top .25s,width .25s,height .25s}
+.tut-outline.show{display:block}
+.tut-tag{position:absolute;left:-3px;top:-34px;max-width:280px;padding:5px 10px;border-radius:8px;background:#2f6fe8;color:#fff;font:700 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tut-tag:empty{display:none}
+.tut-outline.below .tut-tag{top:auto;bottom:-34px}
+.tut-pop{position:fixed;z-index:220;right:18px;bottom:44px;display:block;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#fff;color:#403640;border:2px solid #2f6fe8;border-radius:18px;box-shadow:0 18px 50px rgba(30,60,140,.25);padding:18px 18px 16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.tut-pop.left{right:auto;left:18px}
+.tut-pop h3{margin:0 40px 8px 0;font-size:18px;color:#1f4fb8;line-height:1.3}
+.tut-pop p{margin:0 0 16px;font-size:14px;line-height:1.55}
+.tut-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#2f6fe8;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.tut-x:hover{background:#1f58cc}
+.tut-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tut-count{font-size:12px;font-weight:700;color:#927f8a}
+.tut-btns{display:flex;gap:8px}
+.tut-btn{border:0;border-radius:12px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;background:#eef3ff;color:#1f4fb8;font-family:inherit}
+.tut-btn.primary{background:#2f6fe8;color:#fff}
+.tut-btn:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
-<header><div><div class="logo">INK<span>TYPE</span> ✿</div><div class="tag">Your handwriting. Your font.</div></div><nav><button class="btn ghost" onclick="go('creator')">Font creator</button><button class="btn ghost" onclick="go('studio')">Text studio</button><button class="btn ghost" onclick="go('library')">My fonts</button><button class="btn primary" id="openImportExport">Import / Export TTF</button></nav></header>
+<header><div><div class="logo">INK<span>TYPE</span> ✿</div><div class="tag">Your handwriting. Your font.</div></div><nav><button class="btn ghost" onclick="go('creator')">Font creator</button><button class="btn ghost" onclick="go('studio')">Text studio</button><button class="btn ghost" onclick="go('library')">My fonts</button><button class="btn ghost" id="tutReplay">? Tutorial</button><button class="btn primary" id="openImportExport">Import / Export TTF</button></nav></header>
 <main>
 <section id="creator" class="card">
  <div class="section-title"><div><h2>✍️ Handwrite your alphabet</h2><div class="small">Draw over the pale guide, then save each letter.</div></div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><label class="small" for="alphabetMode">Alphabet</label><select id="alphabetMode" style="width:auto;min-width:185px"><option value="both">Uppercase + lowercase</option><option value="lower">Lowercase only</option><option value="upper">Uppercase only</option></select><div class="small" id="counter">0 / 52 letters completed</div></div></div>
@@ -1002,6 +1020,102 @@ document.getElementById('exportActiveFont').onclick = () => {
 
   root.append(lights, snow, swirl, garland);
   document.body.appendChild(root);
+})();
+
+
+/* ===== INKTYPE guided tutorial: opens on every visit ===== */
+(function(){
+  const q = s => document.querySelector(s);
+  const headerBtn = t => [...document.querySelectorAll('header .btn')].find(b => b.textContent.trim().startsWith(t));
+
+  const steps = [
+    {title:'Welcome to INKTYPE! 🎀', text:'Let’s make your own handwriting font in a few quick steps. Press Next to follow along. You can close this guide any time with the X at the top right.'},
+    {title:'Top buttons: move around', text:'Font creator is where you draw your letters. Text studio is where you type and preview your font. My fonts keeps the fonts you saved.', tag:'Switch pages here', target:()=>q('header nav')},
+    {title:'Step 1: Draw your letter', text:'Draw inside the white box and trace over the faint grey letter. The letter you are working on is shown there.', tag:'Draw here ✏️', target:()=>q('#pad')},
+    {title:'Change your pen size', text:'Slide this bar to make your pen thicker or thinner.', tag:'Brush size', target:()=>q('#brush')},
+    {title:'Fix mistakes', text:'Press Undo to take back a stroke, Eraser to rub out parts of your letter, or Clear to start this letter again.', tag:'Undo · Eraser · Clear', target:()=>q('#undo').parentElement},
+    {title:'Save and move on', text:'When your letter looks good, press Done — next letter. It saves the letter and takes you to the next one.', tag:'Save this letter', target:()=>q('#saveLetter')},
+    {title:'Jump between letters', text:'Each box is one letter. Green boxes are letters you have already drawn. Click any box to go to that letter.', tag:'Letter boxes', target:()=>q('#letterGrid')},
+    {title:'Name your font', text:'Type a name for your font here. Give it a name you like!', tag:'Type your font name', target:()=>q('#fontName')},
+    {title:'Make your font', text:'When all the letters are done, press Make my font. Your .TTF font file downloads and your font is saved under My fonts.', tag:'Press to make font', target:()=>q('#makeFont')},
+    {title:'Try your font', text:'Go to Text studio to type something and see it in your handmade font. Press Convert to save a picture of it.', tag:'Open Text studio', target:()=>headerBtn('Text studio')},
+    {title:'Import or export a font', text:'Use Import / Export TTF to add a font file from your device, or to download a font again.', tag:'Import / Export', target:()=>q('#openImportExport')},
+    {title:'You are all set! ✿', text:'You can open this guide again any time with the ? Tutorial button at the top.'}
+  ];
+
+  const outline = document.createElement('div');
+  outline.className = 'tut-outline';
+  outline.innerHTML = '<span class="tut-tag"></span>';
+
+  const pop = document.createElement('div');
+  pop.className = 'tut-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'INKTYPE tutorial');
+  pop.innerHTML =
+    '<button type="button" class="tut-x" aria-label="Close tutorial">✕</button>' +
+    '<h3></h3><p></p>' +
+    '<div class="tut-foot"><span class="tut-count"></span>' +
+    '<div class="tut-btns"><button type="button" class="tut-btn back">Back</button>' +
+    '<button type="button" class="tut-btn primary next">Next</button></div></div>';
+  document.body.append(outline, pop);
+
+  const tag = outline.querySelector('.tut-tag');
+  const h3 = pop.querySelector('h3');
+  const p = pop.querySelector('p');
+  const count = pop.querySelector('.tut-count');
+  const backBtn = pop.querySelector('.back');
+  const nextBtn = pop.querySelector('.next');
+  let idx = 0, isOpen = false;
+
+  const overlaps = (a, b) => !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+
+  function hideHighlight(){ outline.classList.remove('show'); }
+
+  function place(){
+    if (!isOpen) return;
+    const step = steps[idx];
+    const el = step.target && step.target();
+    if (!el) { hideHighlight(); return; }
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) { hideHighlight(); return; }
+    const m = 6;
+    Object.assign(outline.style, {
+      left: (r.left - m) + 'px', top: (r.top - m) + 'px',
+      width: (r.width + m * 2) + 'px', height: (r.height + m * 2) + 'px'
+    });
+    tag.textContent = step.tag || '';
+    outline.classList.toggle('below', r.top < 48);
+    outline.classList.add('show');
+    // Keep the popup from covering the button it is describing
+    pop.classList.remove('left');
+    if (overlaps(r, pop.getBoundingClientRect())) pop.classList.add('left');
+  }
+
+  function show(n){
+    idx = Math.max(0, Math.min(steps.length - 1, n));
+    const s = steps[idx];
+    h3.textContent = s.title;
+    p.textContent = s.text;
+    count.textContent = 'Step ' + (idx + 1) + ' of ' + steps.length;
+    backBtn.disabled = idx === 0;
+    nextBtn.textContent = idx === steps.length - 1 ? 'Finish' : 'Next';
+    const el = s.target && s.target();
+    if (el) el.scrollIntoView({block: 'nearest'});
+    place();
+  }
+
+  function openTour(){ isOpen = true; pop.style.display = 'block'; show(0); }
+  function closeTour(){ isOpen = false; pop.style.display = 'none'; hideHighlight(); }
+
+  pop.querySelector('.tut-x').onclick = closeTour;
+  backBtn.onclick = () => show(idx - 1);
+  nextBtn.onclick = () => idx === steps.length - 1 ? closeTour() : show(idx + 1);
+  document.getElementById('tutReplay').onclick = openTour;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) closeTour(); });
+  window.addEventListener('resize', place);
+  document.addEventListener('scroll', place, {capture: true, passive: true});
+
+  setTimeout(openTour, 400);
 })();
 
 </script>
